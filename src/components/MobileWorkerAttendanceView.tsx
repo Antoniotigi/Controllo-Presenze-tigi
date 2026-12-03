@@ -1228,7 +1228,26 @@ export const MobileWorkerAttendanceView: React.FC<MobileWorkerAttendanceViewProp
                       onChange={(e) => {
                         const val = e.target.value;
                         setPermessoStart(val);
-                        persistChanges({ permessoStart: val });
+                        if (val && permessoEnd) {
+                          const totalMins = getMinutesBetweenTimes(val, permessoEnd);
+                          const h = Math.floor(totalMins / 60);
+                          const m = totalMins % 60;
+                          const lType = totalMins === 0 ? 'none' : 'permesso';
+                          const lH = Number((totalMins / 60).toFixed(4));
+                          setPermessoHours(h);
+                          setPermessoMinutes(m);
+                          setLeaveType(lType);
+                          setLeaveHours(lH);
+                          persistChanges({
+                            permessoStart: val,
+                            permessoHours: h,
+                            permessoMinutes: m,
+                            leaveType: lType,
+                            leaveHours: lH,
+                          });
+                        } else {
+                          persistChanges({ permessoStart: val });
+                        }
                       }}
                       className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-sm font-mono font-bold text-slate-900"
                     />
@@ -1243,7 +1262,26 @@ export const MobileWorkerAttendanceView: React.FC<MobileWorkerAttendanceViewProp
                       onChange={(e) => {
                         const val = e.target.value;
                         setPermessoEnd(val);
-                        persistChanges({ permessoEnd: val });
+                        if (permessoStart && val) {
+                          const totalMins = getMinutesBetweenTimes(permessoStart, val);
+                          const h = Math.floor(totalMins / 60);
+                          const m = totalMins % 60;
+                          const lType = totalMins === 0 ? 'none' : 'permesso';
+                          const lH = Number((totalMins / 60).toFixed(4));
+                          setPermessoHours(h);
+                          setPermessoMinutes(m);
+                          setLeaveType(lType);
+                          setLeaveHours(lH);
+                          persistChanges({
+                            permessoEnd: val,
+                            permessoHours: h,
+                            permessoMinutes: m,
+                            leaveType: lType,
+                            leaveHours: lH,
+                          });
+                        } else {
+                          persistChanges({ permessoEnd: val });
+                        }
                       }}
                       className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-sm font-mono font-bold text-slate-900"
                     />

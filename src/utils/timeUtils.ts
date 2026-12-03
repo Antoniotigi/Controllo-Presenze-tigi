@@ -173,17 +173,20 @@ export function getYesterdayDateString(refDateStr?: string): string {
  */
 export function getPermessoMinutes(record?: TimeRecord | null): number {
   if (!record || record.leaveType !== 'permesso') return 0;
+  if (record.permessoHours !== undefined || record.permessoMinutes !== undefined) {
+    const manualMins = Math.max(0, (record.permessoHours || 0) * 60 + (record.permessoMinutes || 0));
+    if (manualMins > 0) {
+      return manualMins;
+    }
+  }
   if (record.permessoStart && record.permessoEnd) {
     return getMinutesBetweenTimes(record.permessoStart, record.permessoEnd);
   }
-  if (record.exitDuringTurnStart && record.exitDuringTurnEnd) {
-    return getMinutesBetweenTimes(record.exitDuringTurnStart, record.exitDuringTurnEnd);
-  }
-  if (record.permessoHours !== undefined || record.permessoMinutes !== undefined) {
-    return Math.max(0, (record.permessoHours || 0) * 60 + (record.permessoMinutes || 0));
-  }
   if (record.leaveHours) {
     return Math.max(0, Math.round(record.leaveHours * 60));
+  }
+  if (record.exitDuringTurnStart && record.exitDuringTurnEnd) {
+    return getMinutesBetweenTimes(record.exitDuringTurnStart, record.exitDuringTurnEnd);
   }
   return 0;
 }

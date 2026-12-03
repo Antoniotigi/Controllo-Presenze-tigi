@@ -18,6 +18,7 @@ import {
   formatMinutesToHM,
   getRecordTimestamps,
   getCompleteMonthRecords,
+  getPermessoMinutes,
 } from '../utils/timeUtils';
 import {
   computeMonthlyStats,
@@ -569,13 +570,9 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({
                         {r.leaveType === 'permesso' && (
                           <span className="px-1.5 py-0.5 rounded bg-purple-50 text-purple-800 border border-purple-200 font-medium">
                             Permesso ({(() => {
-                              if (r.permessoHours !== undefined && r.permessoMinutes !== undefined && (r.permessoHours > 0 || r.permessoMinutes > 0)) {
-                                return `${r.permessoHours}:${r.permessoMinutes.toString().padStart(2, '0')}`;
-                              }
-                              const hVal = r.leaveHours || 0;
-                              const totalMinutes = Math.round(hVal * 60);
-                              const hh = Math.floor(totalMinutes / 60);
-                              const mm = totalMinutes % 60;
+                              const pm = getPermessoMinutes(r);
+                              const hh = Math.floor(pm / 60);
+                              const mm = pm % 60;
                               return `${hh}:${mm.toString().padStart(2, '0')}`;
                             })()})
                           </span>

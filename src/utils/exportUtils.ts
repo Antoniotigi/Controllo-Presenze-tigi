@@ -199,9 +199,9 @@ export function computeMonthlyStats(
           malattiaDays += 1;
         } else if (r.leaveType === 'permesso') {
           const permMins = getPermessoMinutes(r);
-          const mins = permMins || Math.round((r.leaveHours || 8) * 60);
+          const mins = permMins > 0 ? permMins : (r.leaveHours ? Math.round(r.leaveHours * 60) : (hasStamps ? 0 : 8 * 60));
           permessiMinutes += mins;
-          permessiHours += permMins > 0 ? Number((permMins / 60).toFixed(2)) : (r.leaveHours || 8);
+          permessiHours += Number((mins / 60).toFixed(2));
         }
         
         if (hasStamps) {
@@ -571,15 +571,10 @@ export function exportToPDF(
       } else if (r.leaveType === 'malattia') {
         noteCol = noteCol ? `${noteCol} - Malattia` : 'Malattia';
       } else if (r.leaveType === 'permesso') {
-        if (r.permessoHours !== undefined && r.permessoMinutes !== undefined && (r.permessoHours > 0 || r.permessoMinutes > 0)) {
-          noteCol = noteCol ? `${noteCol} - Permesso (${r.permessoHours}:${r.permessoMinutes.toString().padStart(2, '0')})` : `Permesso (${r.permessoHours}:${r.permessoMinutes.toString().padStart(2, '0')})`;
-        } else {
-          const hVal = r.leaveHours || 0;
-          const totalMinutes = Math.round(hVal * 60);
-          const hh = Math.floor(totalMinutes / 60);
-          const mm = totalMinutes % 60;
-          noteCol = noteCol ? `${noteCol} - Permesso (${hh}:${mm.toString().padStart(2, '0')})` : `Permesso (${hh}:${mm.toString().padStart(2, '0')})`;
-        }
+        const pm = getPermessoMinutes(r);
+        const hh = Math.floor(pm / 60);
+        const mm = pm % 60;
+        noteCol = noteCol ? `${noteCol} - Permesso (${hh}:${mm.toString().padStart(2, '0')})` : `Permesso (${hh}:${mm.toString().padStart(2, '0')})`;
       }
 
       const cleanNote = (r.notes || '').replace(/\bPermesso retribuito\b/gi, '').trim();
